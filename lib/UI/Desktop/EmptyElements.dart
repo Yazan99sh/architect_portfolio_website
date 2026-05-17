@@ -1,28 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts_arabic/fonts.dart';
-import 'package:shaher_website/UI/Component/SubmitButton.dart';
-class EmptyElements extends StatelessWidget {
+
+class EmptyElements extends StatefulWidget {
+  @override
+  _EmptyElementsState createState() => _EmptyElementsState();
+}
+
+class _EmptyElementsState extends State<EmptyElements> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body:Container(
-        child:Center(
-          child:Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            mainAxisAlignment: MainAxisAlignment.center,
+      body: Center(
+        child: Container(
+          width: 300,
+          height: 150,
+          child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text("This Project doesn't contain any elements or material yet , Please check it later ",style: TextStyle(
-                  fontSize: 35,
-                  color: Colors.black,
-                  fontFamily: ArabicFonts.Cairo,
-                  package: 'google_fonts_arabic',
-                ),textScaleFactor: 1,),
+              Icon(Icons.hourglass_empty,size: 75,),
+              SelectableText(
+                'Coming Soon',
+                style: TextStyle(
+                    fontSize: 25,
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold),
+                textScaler: TextScaler.noScaling,
+                textAlign: TextAlign.center,
               ),
-              SubmitButton((){
-                Navigator.pushNamedAndRemoveUntil(context, '/UI',(Route<dynamic> route) => false);
-              },label:'Go Back Home'),
             ],
           ),
         ),

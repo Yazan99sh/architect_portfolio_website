@@ -1,0 +1,16 @@
+appId: com.example.shaher_website
+---
+- launchApp:
+    clearState: true
+
+- assertVisible: "Shaher Salouci Architect & Designer"
+- assertVisible: "My Design Philosophy"
+
+- tapOn: "Projects"
+- assertVisible: "Projects"
+
+- tapOn: "Contact"
+- assertVisible: "Get In Touch"
+
+- tapOn: "About"
+- assertVisible: "Shaher Salouci"

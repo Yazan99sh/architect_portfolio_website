@@ -1,24 +1,30 @@
+
+
+
+
 import 'package:flutter/material.dart';
-import 'package:google_fonts_arabic/fonts.dart';
-import 'package:shaher_website/UI/Desktop/Contact.dart';
+
+import 'package:google_fonts/google_fonts.dart';
+
 import 'package:shaher_website/UI/Mobile/MobileAbout.dart';
 import 'package:shaher_website/UI/Mobile/MobileHome.dart';
 import 'package:shaher_website/UI/Tablet/TabletContact.dart';
-import 'package:tab_indicator_styler/tab_indicator_styler.dart';
+
 class MobileHomePage extends StatefulWidget {
-  final int select;
-  final String screenType;
-  MobileHomePage({Key key,this.select,this.screenType}) : super(key:key);
+  final int? select;
+  final String? screenType;
   @override
   _MobileHomePageState createState() => _MobileHomePageState();
+  MobileHomePage({Key? key, this.select, this.screenType}) : super(key: key);
 }
 
-class _MobileHomePageState extends State<MobileHomePage> with TickerProviderStateMixin {
+class _MobileHomePageState extends State<MobileHomePage>
+    with TickerProviderStateMixin {
   var hMax;
   int currentIndex = 0;
   bool hover = false;
-  ScrollController _scrollController;
-  TabController _tabController;
+  late ScrollController _scrollController;
+  late TabController _tabController;
 
   @override
   void initState() {
@@ -26,7 +32,7 @@ class _MobileHomePageState extends State<MobileHomePage> with TickerProviderStat
     _scrollController = ScrollController();
     if (widget.select != null) {
       setState(() {
-        currentIndex = widget.select;
+        currentIndex = widget.select!;
       });
     }
     _tabController =
@@ -43,6 +49,55 @@ class _MobileHomePageState extends State<MobileHomePage> with TickerProviderStat
         }
       },
       child: Scaffold(
+        drawer: Drawer(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                  setState(() {
+                    currentIndex = 0;
+                  });
+                  _tabController.animateTo(currentIndex);
+                },
+                child: Text('Home',
+                    style: GoogleFonts.cairo(
+                      fontSize: 18,
+                    )),
+              ),
+              Container(height: 25),
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                  setState(() {
+                    currentIndex = 1;
+                  });
+                  _tabController.animateTo(currentIndex);
+                },
+                child: Text('Contact',
+                    style: GoogleFonts.cairo(
+                      fontSize: 18,
+                    )),
+              ),
+              Container(height: 25),
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                  setState(() {
+                    currentIndex = 2;
+                  });
+                  _tabController.animateTo(currentIndex);
+                },
+                child: Text('About',
+                    style: GoogleFonts.cairo(
+                      fontSize: 18,
+                    )),
+              ),
+            ],
+          ),
+        ),
         body: NestedScrollView(
           controller: _scrollController,
           headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
@@ -50,83 +105,116 @@ class _MobileHomePageState extends State<MobileHomePage> with TickerProviderStat
               SliverAppBar(
                 snap: true,
                 floating: true,
-                pinned: true,
+                pinned: false,
                 backgroundColor: Colors.grey[50],
-                expandedHeight: 95,
-                centerTitle: true,
-                title: Container(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top:25.0),
-                    child: SelectableText(
-                      'Architect & Designer',
-                      style: TextStyle(
-                          fontSize: 16,
-                          fontFamily: ArabicFonts.Cairo,
-                          package: 'google_fonts_arabic',
-                          color: Colors.black,
-                          fontWeight: FontWeight.bold),
-                      //textScaleFactor: 1,
-                      minLines: 2,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-                leading: Padding(
-                  padding: const EdgeInsets.only(left:16.0),
-                  child: InkWell(
+                expandedHeight: 65,
+                title: Row(
+                  children: [
+                    InkWell(
+                      onDoubleTap: () {
+                        secretPath();
+                      },
                       onTap: () {
-                        Navigator.pushNamedAndRemoveUntil(context, '/UI',(Route<dynamic> route) => false);
+                        Navigator.pushNamedAndRemoveUntil(
+                            context, '/UI', (Route<dynamic> route) => false);
                       },
                       child: Image.asset(
                         'images/bf.png',
-                        width: 60,
-                        height: 60,
-                      )),
+                        width: 50,
+                        height: 50,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(left: 8.0),
+                      child: Container(
+                        child: SelectableText(
+                          'Shaher Salouci \n Architect & Designer',
+                          style: GoogleFonts.cairo(
+                              fontSize: 14,
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold),
+                          minLines: 2,
+                          textAlign: TextAlign.left,
+                        ),
+                      ),
+                    )
+                  ],
                 ),
-             bottom: TabBar(
-                 controller: _tabController,
-                 onTap: (index) {
-                   setState(() {
-                     currentIndex = index;
-                   });
-                 },
-                 indicator: DotIndicator(
-                   color: Colors.black,
-                   distanceFromCenter: 16,
-                   radius: 3,
-                   paintingStyle: PaintingStyle.fill,
-                 ),
-                 indicatorColor: Colors.black,
-                 labelStyle: TextStyle(
-                   fontFamily: ArabicFonts.Cairo,
-                   package: 'google_fonts_arabic',
-                   fontSize: 14,
-                   color: Colors.black,
-                 ),
-                 tabs: [
-                   Tab(
-                     text: 'Home',
-                   ),
-                   Tab(
-                     text: 'Contact',
-                   ),
-                   Tab(
-                     text: 'About',
-                   ),
-                 ]),
               ),
             ];
           },
-          body: TabBarView(
-            children: <Widget>[
-             MobileHome(),
-              widget.screenType=='desk'&& MediaQuery.of(context).size.width>=1236?Contact(widget.screenType):TabletContact(widget.screenType),
-            MobileAbout(widget.select!=null?widget.select:-1)
-            ],
-            controller: _tabController,
+          body: Padding(
+            padding: const EdgeInsets.only(right: 16, left: 16),
+            child: TabBarView(
+              physics: NeverScrollableScrollPhysics(),
+              children: <Widget>[
+                MobileHome(),
+                TabletContact(widget.screenType ?? ''),
+                MobileAbout(
+                    widget.select != null ? widget.select! : -1, widget.screenType ?? ''),
+              ],
+              controller: _tabController,
+            ),
           ),
         ),
       ),
     );
+  }
+
+  void secretPath() {
+    var alertDialog = AlertDialog(
+      title: Text(
+        'Warning!',
+        textScaler: TextScaler.noScaling,
+        style: GoogleFonts.cairo(
+          color: Colors.white,
+        ),
+      ),
+      backgroundColor: Colors.red,
+      content: Text(
+        'You are walking into forbidden section in the website it is just authorized  for the owner ',
+        textScaler: TextScaler.noScaling,
+        style: GoogleFonts.cairo(
+          color: Colors.white,
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).push(PageRouteBuilder(
+                pageBuilder: (context, animation, secondAnimation) {
+              return Container();
+            }, transitionDuration: Duration(milliseconds: 1000),
+                transitionsBuilder:
+                    (context, animation, secondAnimation, child) {
+              animation = CurvedAnimation(
+                  curve: Curves.easeIn, parent: animation);
+              return FadeTransition(
+                opacity: animation,
+                child: child,
+              );
+            }));
+          },
+          child: Text(
+            'Pass',
+            textScaler: TextScaler.noScaling,
+            style: GoogleFonts.cairo(
+              color: Colors.white,
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            'Close',
+            textScaler: TextScaler.noScaling,
+            style: GoogleFonts.cairo(
+              color: Colors.white,
+            ),
+          ),
+        ),
+      ],
+    );
+    showDialog(context: context, builder: (context) => alertDialog);
   }
 }

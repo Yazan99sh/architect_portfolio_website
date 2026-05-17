@@ -1,95 +1,77 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts_arabic/fonts.dart';
-class ContactMeField extends StatefulWidget {
- final double width;
- final double height;
- final String hintText;
- final int maxLine;
- final bool error;
- final controller;
- final bool obSecure;
- @override
-  _ContactMeFieldState createState() => _ContactMeFieldState();
+import 'package:google_fonts/google_fonts.dart';
 
- ContactMeField({Key key,this.error,this.width, this.height,this.hintText,this.maxLine,this.controller,this.obSecure=false}) : super(key:key);
+class ContactMeField extends StatefulWidget {
+  final TextEditingController? controller;
+  final bool error;
+  final double width;
+  final double height;
+  final String hintText;
+  final int maxLine;
+
+  ContactMeField({
+    this.controller,
+    this.error = false,
+    this.width = double.maxFinite,
+    this.height = 100,
+    this.hintText = '',
+    this.maxLine = 1,
+  });
+
+  @override
+  _ContactMeFieldState createState() => _ContactMeFieldState();
 }
 
 class _ContactMeFieldState extends State<ContactMeField> {
-  bool hover =false;
-  @override
-  void initState() {
-    // TODO: implement initState
-    super.initState();
-  }
+  bool hover = false;
+  FocusNode focus = FocusNode();
+
   @override
   Widget build(BuildContext context) {
     return Container(
       width: widget.width,
       height: widget.height,
+      decoration: BoxDecoration(
+        color: Colors.transparent,
+      ),
       child: InkWell(
-        onTap: (){},
-        onHover: (hov){
-          if (hov){
-            setState(() {
-              hover =true;
-            });
-          }
-          else {
-            setState(() {
-              hover =false;
-            });
-          }
+        onTap: () {
+          focus.requestFocus();
         },
-        child: TextFormField(
-          obscureText: widget.obSecure,
-          enableSuggestions: true,
-          controller:widget.controller!=null?widget.controller:null,
-          style: TextStyle(
-            fontFamily:
-            ArabicFonts.Cairo,
-            package:
-            'google_fonts_arabic',
-            fontSize: 18,
-            fontWeight: FontWeight.bold
+        onHover: (hov) {
+          setState(() {
+            hover = hov;
+          });
+        },
+        child: AnimatedContainer(
+          duration: Duration(milliseconds: 250),
+          decoration: BoxDecoration(
+            color: widget.error
+                ? Colors.red.withValues(alpha: 0.1)
+                : hover
+                    ? Colors.black.withValues(alpha: 0.1)
+                    : Colors.transparent,
+            border: Border.all(
+                color: widget.error ? Colors.red : Colors.black, width: 2.0),
           ),
-          cursorColor: Colors.black,
-          maxLines: widget.maxLine!=null?widget.maxLine:1,
-          decoration: InputDecoration(
-            fillColor:Colors.red.withOpacity(0.3),
-            filled:widget.error,
-            contentPadding:
-            EdgeInsets.all(8),
-            hintText: '${widget.hintText}',
-            hintStyle: TextStyle(
-                fontFamily:
-                ArabicFonts.Cairo,
-                package:
-                'google_fonts_arabic',
-                color: Colors.black,
-                fontWeight: FontWeight.bold,
-                fontSize: 18),
-            enabledBorder:hover?OutlineInputBorder(
-                borderRadius:
-                BorderRadius
-                    .circular(
-                    0),
-                borderSide: BorderSide(
-                    color: Colors
-                        .black)):
-            UnderlineInputBorder(
-                borderSide: BorderSide(
-                    color: Colors
-                        .black)),
-            focusedBorder:
-            OutlineInputBorder(
-                borderRadius:
-                BorderRadius
-                    .circular(
-                    0),
-                borderSide: BorderSide(
-                    color: Colors
-                        .black)),
-
+          child: Padding(
+            padding: const EdgeInsets.only(left: 8.0, top: 4),
+            child: TextField(
+              focusNode: focus,
+              maxLines: widget.maxLine,
+              controller: widget.controller,
+              style: GoogleFonts.cairo(
+                  fontSize: 16,
+                  color: Colors.black,
+                  fontWeight: FontWeight.bold),
+              decoration: InputDecoration.collapsed(
+                hintText: widget.hintText,
+                hintStyle: GoogleFonts.cairo(
+                    fontSize: 16,
+                    color: widget.error ? Colors.red : Colors.black,
+                    fontWeight: FontWeight.bold),
+              ),
+            ),
           ),
         ),
       ),

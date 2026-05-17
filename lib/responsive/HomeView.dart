@@ -4,8 +4,8 @@ import 'package:shaher_website/UI/Mobile/MobileHomePage.dart';
 import 'OrientationLayout.dart';
 import 'ScreenTypeLayout.dart';
 class HomeView extends StatelessWidget {
-  final int indexSelect;
-  HomeView({Key key,this.indexSelect}) : super(key: key);
+  final int? indexSelect;
+  HomeView({Key? key,this.indexSelect}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {

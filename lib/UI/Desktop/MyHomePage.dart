@@ -1,31 +1,28 @@
-import 'dart:html';
 
-import 'package:flushbar/flushbar.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:google_fonts_arabic/fonts.dart';
-import 'package:shaher_website/ControlUI/Pages/Pass.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 import 'package:shaher_website/UI/Desktop/About.dart';
 import 'package:shaher_website/UI/Desktop/Contact.dart';
 import 'package:shaher_website/UI/Desktop/Home.dart';
 import 'package:shaher_website/UI/Tablet/TabletAbout.dart';
 import 'package:shaher_website/UI/Tablet/TabletContact.dart';
-import 'package:tab_indicator_styler/tab_indicator_styler.dart';
 
 class MyHomePage extends StatefulWidget {
-  final int select;
-  final String screenType;
+  final int? select;
+  final String? screenType;
+
+  MyHomePage({Key? key, this.select, this.screenType}) : super(key: key);
+
   @override
   _MyHomePageState createState() => _MyHomePageState();
-  MyHomePage({Key key,this.select,this.screenType}) : super(key:key);
 }
+
 class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
-  var hMax;
   int currentIndex = 0;
   bool hover = false;
-  ScrollController _scrollController;
-  TabController _tabController;
+  late ScrollController _scrollController;
+  late TabController _tabController;
 
   @override
   void initState() {
@@ -33,7 +30,7 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
     _scrollController = ScrollController();
     if (widget.select != null) {
       setState(() {
-        currentIndex = widget.select;
+        currentIndex = widget.select!;
       });
     }
     _tabController =
@@ -70,11 +67,12 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
                             Padding(
                               padding: const EdgeInsets.only(left: 16.0),
                               child: InkWell(
-                                onDoubleTap: (){
-                                  secretPath();
-                                },
+                                  onDoubleTap: () {
+                                    secretPath();
+                                  },
                                   onTap: () {
-                                    Navigator.pushNamedAndRemoveUntil(context, '/UI',(Route<dynamic> route) => false);
+                                    Navigator.pushNamedAndRemoveUntil(context,
+                                        '/UI', (Route<dynamic> route) => false);
                                   },
                                   child: Image.asset(
                                     'images/bf.png',
@@ -83,18 +81,15 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
                                   )),
                             ),
                             Padding(
-                              padding: const EdgeInsets.only(left:8.0),
+                              padding: const EdgeInsets.only(left: 8.0),
                               child: Container(
                                 width: 150,
                                 child: SelectableText(
                                   'Shaher Salouci Architect & Designer',
-                                  style: TextStyle(
+                                  style: GoogleFonts.cairo(
                                       fontSize: 16,
-                                      fontFamily: ArabicFonts.Cairo,
-                                      package: 'google_fonts_arabic',
                                       color: Colors.black,
                                       fontWeight: FontWeight.bold),
-                                  //textScaleFactor: 1,
                                   minLines: 2,
                                   textAlign: TextAlign.left,
                                 ),
@@ -118,16 +113,8 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
                                     currentIndex = index;
                                   });
                                 },
-                                indicator: DotIndicator(
-                                  color: Colors.black,
-                                  distanceFromCenter: 16,
-                                  radius: 3,
-                                  paintingStyle: PaintingStyle.fill,
-                                ),
                                 indicatorColor: Colors.black,
-                                labelStyle: TextStyle(
-                                  fontFamily: ArabicFonts.Cairo,
-                                  package: 'google_fonts_arabic',
+                                labelStyle: GoogleFonts.cairo(
                                   fontSize: 14,
                                   color: Colors.black,
                                 ),
@@ -155,9 +142,16 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
             padding: const EdgeInsets.only(right: 16, left: 16),
             child: TabBarView(
               children: <Widget>[
-                Home(widget.screenType),
-               widget.screenType=='desk'&& MediaQuery.of(context).size.width>=1236?Contact(widget.screenType):TabletContact(widget.screenType),
-                widget.screenType=='desk'?About(widget.select!=null?widget.select:-1,widget.screenType):TabletAbout(widget.select!=null?widget.select:-1,widget.screenType)
+                Home(widget.screenType ?? ''),
+                widget.screenType == 'desk' &&
+                        MediaQuery.of(context).size.width >= 1236
+                    ? Contact(widget.screenType ?? '')
+                    : TabletContact(widget.screenType ?? ''),
+                widget.screenType == 'desk'
+                    ? About(widget.select != null ? widget.select! : -1,
+                        widget.screenType ?? '')
+                    : TabletAbout(widget.select != null ? widget.select! : -1,
+                        widget.screenType ?? '')
               ],
               controller: _tabController,
             ),
@@ -167,43 +161,60 @@ class _MyHomePageState extends State<MyHomePage> with TickerProviderStateMixin {
     );
   }
 
-  void secretPath(){
+  void secretPath() {
     var alertDialog = AlertDialog(
-      title: Text('Warning!',textScaleFactor: 1,style: TextStyle(
-       color: Colors.white,
-        fontFamily: ArabicFonts.Cairo,
-        package: 'google_fonts_arabic',
-      ),),
+      title: Text(
+        'Warning!',
+        textScaler: TextScaler.noScaling,
+        style: GoogleFonts.cairo(
+          color: Colors.white,
+        ),
+      ),
       backgroundColor: Colors.red,
-      content:Text('You are walking into forbidden section in the website it is just authorized  for the owner ',textScaleFactor: 1,style: TextStyle(
-        color: Colors.white,
-        fontFamily: ArabicFonts.Cairo,
-        package: 'google_fonts_arabic',
-      ),),
+      content: Text(
+        'You are walking into forbidden section in the website it is just authorized  for the owner ',
+        textScaler: TextScaler.noScaling,
+        style: GoogleFonts.cairo(
+          color: Colors.white,
+        ),
+      ),
       actions: [
-        FlatButton(onPressed: (){
-          Navigator.of(context).push(PageRouteBuilder(pageBuilder:(context,animation,secondAnimation){
-            return Pass();
+        TextButton(
+          onPressed: () {
+            Navigator.of(context).push(PageRouteBuilder(
+                pageBuilder: (context, animation, secondAnimation) {
+              return Container();
+            }, transitionDuration: Duration(milliseconds: 1000),
+                transitionsBuilder:
+                    (context, animation, secondAnimation, child) {
+              animation =
+                  CurvedAnimation(curve: Curves.easeIn, parent: animation);
+              return FadeTransition(
+                opacity: animation,
+                child: child,
+              );
+            }));
           },
-              transitionDuration: Duration(milliseconds: 1000),
-              transitionsBuilder: (context,animation,secondAnimation,child){
-                animation = CurvedAnimation(curve: Curves.easeIn,parent: animation);
-                return FadeTransition(opacity:animation,child: child,);
-              }
-          ));
-        }, child:Text('Pass',textScaleFactor: 1,style: TextStyle(
-          color: Colors.white,
-          fontFamily: ArabicFonts.Cairo,
-          package: 'google_fonts_arabic',
-        ),),),
-        FlatButton(onPressed: ()=>Navigator.pop(context), child:Text('Close',textScaleFactor: 1,style: TextStyle(
-          color: Colors.white,
-          fontFamily: ArabicFonts.Cairo,
-          package: 'google_fonts_arabic',
-        ),),),
+          child: Text(
+            'Pass',
+            textScaler: TextScaler.noScaling,
+            style: GoogleFonts.cairo(
+              color: Colors.white,
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(
+            'Close',
+            textScaler: TextScaler.noScaling,
+            style: GoogleFonts.cairo(
+              color: Colors.white,
+            ),
+          ),
+        ),
       ],
     );
-    showDialog(context: context,builder: (context)=>alertDialog);
+    showDialog(context: context, builder: (context) => alertDialog);
   }
-
 }

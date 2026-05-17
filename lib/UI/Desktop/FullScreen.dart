@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
-import 'package:progressive_image/progressive_image.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shaher_website/UI/Component/Disbutton.dart';
 
 class FullScreen extends StatefulWidget {
@@ -14,11 +13,11 @@ class FullScreen extends StatefulWidget {
 }
 
 class _FullScreenState extends State<FullScreen> {
-  PageController _pageController;
-   var opacity=0.3;
-  var opacity2=0.3;
+  late PageController _pageController;
+  var opacity = 0.3;
+  var opacity2 = 0.3;
 
-  int initImage;
+  late int initImage;
 
   @override
   void initState() {
@@ -38,9 +37,9 @@ class _FullScreenState extends State<FullScreen> {
                 width: double.maxFinite,
                 height: MediaQuery.of(context).size.height,
                 child: PageView(
-                  onPageChanged: (index){
+                  onPageChanged: (index) {
                     setState(() {
-                      initImage = index ;
+                      initImage = index;
                     });
                   },
                   controller: _pageController,
@@ -54,13 +53,13 @@ class _FullScreenState extends State<FullScreen> {
                           child: Hero(
                               tag:
                                   '${i['image'].toString().split('/').last}-tag',
-                              child:ProgressiveImage(
-                                width:double.maxFinite,
+                              child: CachedNetworkImage(
+                                width: double.maxFinite,
                                 height: double.maxFinite,
                                 fit: BoxFit.cover,
-                                placeholder: AssetImage('images/Example.jpg'),
-                                image: NetworkImage('${i['image']}'),
-                                thumbnail: NetworkImage('${i['image']}'),
+                                placeholder: (context, url) =>
+                                    Image.asset('images/Example.jpg'),
+                                imageUrl: '${i['image']}',
                               )),
                           builder: (context, val, child) {
                             return Opacity(
@@ -76,16 +75,19 @@ class _FullScreenState extends State<FullScreen> {
               ),
               Align(
                 alignment: Alignment.topRight,
-                child: DisButton(onTap:(){
-                  Navigator.popAndPushNamed(context, '/ProjectDetails');
-                }, icon:Icons.close),
+                child: DisButton(
+                    onTap: () {
+                      Navigator.popAndPushNamed(context, '/ProjectDetails');
+                    },
+                    icon: Icons.close),
               ),
               Align(
                 alignment: Alignment.topLeft,
-                child: DisButton(onTap:(){
-                  Navigator.pop(context);
-                },
-                icon: Icons.fullscreen_exit,
+                child: DisButton(
+                  onTap: () {
+                    Navigator.pop(context);
+                  },
+                  icon: Icons.fullscreen_exit,
                 ),
               ),
               Container(
@@ -94,17 +96,17 @@ class _FullScreenState extends State<FullScreen> {
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: DisButton(
-                    onTap:  initImage == 0
+                    onTap: initImage == 0
                         ? null
                         : () {
-                      setState(() {
-                        initImage = initImage - 1;
-                        _pageController.animateToPage(initImage,
-                            duration: Duration(milliseconds: 750),
-                            curve: Curves.linear);
-                      });
-                    },
-                    icon:Icons.keyboard_arrow_left,
+                            setState(() {
+                              initImage = initImage - 1;
+                              _pageController.animateToPage(initImage,
+                                  duration: Duration(milliseconds: 750),
+                                  curve: Curves.linear);
+                            });
+                          },
+                    icon: Icons.keyboard_arrow_left,
                     color: initImage == 0 ? Colors.black54 : Colors.black,
                   ),
                 ),
@@ -114,21 +116,21 @@ class _FullScreenState extends State<FullScreen> {
                 height: MediaQuery.of(context).size.height,
                 child: Align(
                   alignment: Alignment.centerRight,
-                  child:DisButton(
+                  child: DisButton(
                     color: initImage == widget.ads.length - 1
                         ? Colors.black54
                         : Colors.black,
                     icon: Icons.keyboard_arrow_right,
-                    onTap:  initImage == widget.ads.length - 1
+                    onTap: initImage == widget.ads.length - 1
                         ? null
                         : () {
-                      setState(() {
-                        initImage = initImage + 1;
-                        _pageController.animateToPage(initImage,
-                            duration: Duration(milliseconds: 750),
-                            curve: Curves.linear);
-                      });
-                    },
+                            setState(() {
+                              initImage = initImage + 1;
+                              _pageController.animateToPage(initImage,
+                                  duration: Duration(milliseconds: 750),
+                                  curve: Curves.linear);
+                            });
+                          },
                   ),
                 ),
               ),
