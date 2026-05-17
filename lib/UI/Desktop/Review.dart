@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts_arabic/fonts.dart';
-import 'package:progressive_image/progressive_image.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shaher_website/UI/Desktop/FullScreen.dart';
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:js' as js;
+import 'package:url_launcher/url_launcher.dart';
+
 class Review extends StatefulWidget {
   final int initImage;
   final List ads;
@@ -14,8 +14,8 @@ class Review extends StatefulWidget {
 }
 
 class _ReviewState extends State<Review> {
-  PageController _pageController ;
-  int initImage;
+  late PageController _pageController;
+  late int initImage;
 
   @override
   void initState() {
@@ -40,7 +40,7 @@ class _ReviewState extends State<Review> {
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.only(left:16,top: 50),
+                    padding: const EdgeInsets.only(left: 16, top: 50),
                     child: Align(
                         alignment: Alignment.centerLeft,
                         child: Row(
@@ -51,8 +51,11 @@ class _ReviewState extends State<Review> {
                                   color: Colors.black,
                                 ),
                                 iconSize: 35,
-                                onPressed:(){
-                                  Navigator.of(context).push(MaterialPageRoute(builder: (context){return FullScreen(initImage,widget.ads);}),);
+                                onPressed: () {
+                                  Navigator.of(context)
+                                      .push(MaterialPageRoute(builder: (context) {
+                                    return FullScreen(initImage, widget.ads);
+                                  }));
                                 }),
                             Padding(
                               padding: const EdgeInsets.all(25.0),
@@ -62,8 +65,9 @@ class _ReviewState extends State<Review> {
                                     color: Colors.black,
                                   ),
                                   iconSize: 30,
-                                  onPressed: (){
-                                    js.context.callMethod("open",["https://shahersalousi.000webhostapp.com/Shaher/download.php?image=${widget.ads[initImage]['image']}"]);
+                                  onPressed: () {
+                                    launchUrl(Uri.parse(
+                                        "https://shahersalousi.000webhostapp.com/Shaher/download.php?image=${widget.ads[initImage]['image']}"));
                                   }),
                             )
                           ],
@@ -83,7 +87,7 @@ class _ReviewState extends State<Review> {
                                 color: Colors.black,
                               ),
                               iconSize: 30,
-                              onPressed: (){
+                              onPressed: () {
                                 Navigator.of(context).pop();
                               }),
                         )),
@@ -107,44 +111,54 @@ class _ReviewState extends State<Review> {
                               Icons.keyboard_arrow_left,
                             ),
                             iconSize: 30,
-                            disabledColor:Colors.black54,
+                            disabledColor: Colors.black54,
                             color: Colors.black,
-                            onPressed:initImage==0?null:(){
-                              setState(() {
-                                initImage = initImage - 1;
-                                _pageController.animateToPage(initImage, duration:Duration(milliseconds: 1), curve:Curves.easeIn);
-                              });
-                            }),
+                            onPressed: initImage == 0
+                                ? null
+                                : () {
+                                    setState(() {
+                                      initImage = initImage - 1;
+                                      _pageController.animateToPage(initImage,
+                                          duration: Duration(milliseconds: 1),
+                                          curve: Curves.easeIn);
+                                    });
+                                  }),
                         Padding(
                           padding: const EdgeInsets.all(25.0),
                           child: SizedBox(
-                            width:MediaQuery.of(context).size.width*0.45,
+                            width: MediaQuery.of(context).size.width * 0.45,
                             child: PageView(
-                              onPageChanged: (index){
+                              onPageChanged: (index) {
                                 setState(() {
                                   initImage = index;
                                 });
                               },
                               controller: _pageController,
-                              children:widget.ads.map((i) {
+                              children: widget.ads.map((i) {
                                 return Builder(
                                   builder: (BuildContext context) {
                                     return TweenAnimationBuilder(
                                       duration: Duration(milliseconds: 450),
                                       curve: Curves.linear,
-                                      tween: Tween<double>(begin: 0.0,end: 1),
+                                      tween: Tween<double>(begin: 0.0, end: 1),
                                       child: Hero(
-                                          tag:'${i['image'].toString().split('/').last}-tag',
-                                          child: ProgressiveImage(
-                                            width:MediaQuery.of(context).size.width*0.45,
-                                            height: 700,
-                                            fit: BoxFit.cover,
-                                            placeholder: AssetImage('images/notfound.jpg'),
-                                            image: NetworkImage('${i['image']}'),
-                                            thumbnail: NetworkImage('${i['image']}'),
-                                          ),),
-                                      builder: (context,val,child){
-                                        return Opacity(opacity:val,
+                                        tag:
+                                            '${i['image'].toString().split('/').last}-tag',
+                                        child: CachedNetworkImage(
+                                          width: MediaQuery.of(context)
+                                                  .size
+                                                  .width *
+                                              0.45,
+                                          height: 700,
+                                          fit: BoxFit.cover,
+                                          placeholder: (context, url) =>
+                                              Image.asset('images/notfound.jpg'),
+                                          imageUrl: '${i['image']}',
+                                        ),
+                                      ),
+                                      builder: (context, val, child) {
+                                        return Opacity(
+                                          opacity: val,
                                           child: child,
                                         );
                                       },
@@ -162,19 +176,23 @@ class _ReviewState extends State<Review> {
                             iconSize: 30,
                             disabledColor: Colors.black54,
                             color: Colors.black,
-                            onPressed:initImage==widget.ads.length-1?null:(){
-                              setState(() {
-                                initImage = initImage + 1;
-                                _pageController.animateToPage(initImage, duration:Duration(milliseconds: 1), curve:Curves.easeIn);
-                              });
-                            }),
+                            onPressed: initImage == widget.ads.length - 1
+                                ? null
+                                : () {
+                                    setState(() {
+                                      initImage = initImage + 1;
+                                      _pageController.animateToPage(initImage,
+                                          duration: Duration(milliseconds: 1),
+                                          curve: Curves.easeIn);
+                                    });
+                                  }),
                       ],
                     ),
                     Expanded(
                       child: Align(
                         alignment: Alignment.center,
                         child: Container(
-                          width:250,
+                          width: 250,
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.center,
@@ -182,16 +200,14 @@ class _ReviewState extends State<Review> {
                               Align(
                                 alignment: Alignment.centerLeft,
                                 child: Padding(
-                                  padding: const EdgeInsets.only(bottom:16.0),
+                                  padding: const EdgeInsets.only(bottom: 16.0),
                                   child: SelectableText(
                                     '${widget.ads[initImage]['ImageTitle']}',
-                                    style: TextStyle(
+                                    style: GoogleFonts.cairo(
                                         fontSize: 18,
-                                        fontFamily: ArabicFonts.Cairo,
-                                        package: 'google_fonts_arabic',
                                         color: Colors.black,
                                         fontWeight: FontWeight.w700),
-                                    textScaleFactor: 1,
+                                    textScaler: TextScaler.noScaling,
                                     textAlign: TextAlign.left,
                                   ),
                                 ),
@@ -200,13 +216,10 @@ class _ReviewState extends State<Review> {
                                 alignment: Alignment.centerLeft,
                                 child: SelectableText(
                                   "${widget.ads[initImage]['info']}",
-                                  style: TextStyle(
+                                  style: GoogleFonts.cairo(
                                       fontSize: 16,
-                                      fontFamily: ArabicFonts.Cairo,
-                                      package: 'google_fonts_arabic',
                                       color: Colors.black,
                                       fontWeight: FontWeight.bold),
-                                  //textScaleFactor: 1,
                                   textAlign: TextAlign.left,
                                 ),
                               ),

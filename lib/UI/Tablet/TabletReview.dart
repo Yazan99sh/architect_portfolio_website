@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts_arabic/fonts.dart';
-import 'package:progressive_image/progressive_image.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+
 class TabletReview extends StatefulWidget {
   final int initImage;
   final List ads;
@@ -11,8 +12,8 @@ class TabletReview extends StatefulWidget {
 }
 
 class _TabletReviewState extends State<TabletReview> {
-  PageController _pageController ;
-  int initImage;
+  late PageController _pageController;
+  late int initImage;
 
   @override
   void initState() {
@@ -36,12 +37,19 @@ class _TabletReviewState extends State<TabletReview> {
             child: Column(
               children: [
                 Container(
-                  width:MediaQuery.of(context).size.width,
+                  width: MediaQuery.of(context).size.width,
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child:IconButton(icon:Icon(Icons.reply_rounded,color: Colors.black,),iconSize: 35,splashRadius: 25, onPressed: (){
-                      Navigator.of(context).pop();
-                    }),
+                    child: IconButton(
+                        icon: Icon(
+                          Icons.reply_rounded,
+                          color: Colors.black,
+                        ),
+                        iconSize: 35,
+                        splashRadius: 25,
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        }),
                   ),
                 ),
                 Container(
@@ -56,43 +64,49 @@ class _TabletReviewState extends State<TabletReview> {
                           ),
                           iconSize: 30,
                           splashRadius: 20,
-                          disabledColor:Colors.black54,
+                          disabledColor: Colors.black54,
                           color: Colors.black,
-                          onPressed:initImage==0?null:(){
-                            setState(() {
-                              initImage = initImage - 1;
-                              _pageController.animateToPage(initImage, duration:Duration(milliseconds: 1), curve:Curves.easeIn);
-                            });
-                          }),
+                          onPressed: initImage == 0
+                              ? null
+                              : () {
+                                  setState(() {
+                                    initImage = initImage - 1;
+                                    _pageController.animateToPage(initImage,
+                                        duration: Duration(milliseconds: 1),
+                                        curve: Curves.easeIn);
+                                  });
+                                }),
                       Expanded(
                         child: Container(
                           height: 350,
                           child: PageView(
-                            onPageChanged: (index){
+                            onPageChanged: (index) {
                               setState(() {
                                 initImage = index;
                               });
                             },
                             controller: _pageController,
-                            children:widget.ads.map((i) {
+                            children: widget.ads.map((i) {
                               return Builder(
                                 builder: (BuildContext context) {
                                   return TweenAnimationBuilder(
                                     duration: Duration(milliseconds: 450),
                                     curve: Curves.linear,
-                                    tween: Tween<double>(begin: 0.0,end: 1),
+                                    tween: Tween<double>(begin: 0.0, end: 1),
                                     child: Hero(
-                                        tag:'${i['image'].toString().split('/').last}-tag',
-                                        child: ProgressiveImage(
-                                          width:double.maxFinite,
+                                        tag:
+                                            '${i['image'].toString().split('/').last}-tag',
+                                        child: CachedNetworkImage(
+                                          width: double.maxFinite,
                                           height: 350,
                                           fit: BoxFit.cover,
-                                          placeholder: AssetImage('images/notfound.jpg'),
-                                          image: NetworkImage('${i['image']}'),
-                                          thumbnail: NetworkImage('${i['image']}'),
+                                          placeholder: (context, url) =>
+                                              Image.asset('images/notfound.jpg'),
+                                          imageUrl: '${i['image']}',
                                         )),
-                                    builder: (context,val,child){
-                                      return Opacity(opacity:val,
+                                    builder: (context, val, child) {
+                                      return Opacity(
+                                        opacity: val,
                                         child: child,
                                       );
                                     },
@@ -111,17 +125,22 @@ class _TabletReviewState extends State<TabletReview> {
                           splashRadius: 20,
                           disabledColor: Colors.black54,
                           color: Colors.black,
-                          onPressed:initImage==widget.ads.length-1?null:(){
-                            setState(() {
-                              initImage = initImage + 1;
-                              _pageController.animateToPage(initImage, duration:Duration(milliseconds: 1), curve:Curves.easeIn);
-                            });
-                          }),
+                          onPressed: initImage == widget.ads.length - 1
+                              ? null
+                              : () {
+                                  setState(() {
+                                    initImage = initImage + 1;
+                                    _pageController.animateToPage(initImage,
+                                        duration: Duration(milliseconds: 1),
+                                        curve: Curves.easeIn);
+                                  });
+                                }),
                     ],
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(right:55.0,left:55.0,top:16),
+                  padding:
+                      const EdgeInsets.only(right: 55.0, left: 55.0, top: 16),
                   child: Container(
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -130,16 +149,14 @@ class _TabletReviewState extends State<TabletReview> {
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Padding(
-                            padding: const EdgeInsets.only(bottom:16.0),
+                            padding: const EdgeInsets.only(bottom: 16.0),
                             child: SelectableText(
                               '${widget.ads[initImage]['ImageTitle']}',
-                              style: TextStyle(
+                              style: GoogleFonts.cairo(
                                   fontSize: 18,
-                                  fontFamily: ArabicFonts.Cairo,
-                                  package: 'google_fonts_arabic',
                                   color: Colors.black,
                                   fontWeight: FontWeight.w700),
-                              textScaleFactor: 1,
+                              textScaler: TextScaler.noScaling,
                               textAlign: TextAlign.left,
                             ),
                           ),
@@ -148,13 +165,10 @@ class _TabletReviewState extends State<TabletReview> {
                           alignment: Alignment.centerLeft,
                           child: SelectableText(
                             "${widget.ads[initImage]['info']}",
-                            style: TextStyle(
+                            style: GoogleFonts.cairo(
                                 fontSize: 16,
-                                fontFamily: ArabicFonts.Cairo,
-                                package: 'google_fonts_arabic',
                                 color: Colors.black,
                                 fontWeight: FontWeight.bold),
-                            //textScaleFactor: 1,
                             textAlign: TextAlign.left,
                           ),
                         ),
